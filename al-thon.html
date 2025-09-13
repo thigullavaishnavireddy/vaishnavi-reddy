@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Intelligent Campus Information System — Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --accent:#3b82f6;
+      --bg:#f3f6fb;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#eef6ff 0%,var(--bg) 100%);
+      color:#0f172a;
+      padding:20px;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .app {
+      width:1100px;
+      max-width:98%;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:18px;
+      align-items:start;
+    }
+
+    .header { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .brand { display:flex; gap:12px; align-items:center; }
+    .logo { width:48px;height:48px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px; }
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    .panel {
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: 0 6px 18px rgba(12,20,40,0.06);
+    }
+
+    .chat { display:flex; flex-direction:column; height:720px; }
+    .messages { flex:1; padding:12px; overflow:auto; border-radius:10px; background:linear-gradient(180deg,#fbfdff,#ffffff); border:1px solid rgba(15,23,42,0.04); margin-bottom:12px; }
+    .msg { display:inline-block; margin:8px 0; padding:10px 12px; border-radius:12px; max-width:78%; line-height:1.3; }
+    .msg.bot { background:#eef2ff; color:#0f172a; border-bottom-left-radius:4px; }
+    .msg.user { background:#e6f4ff; color:#0f172a; margin-left:auto; border-bottom-right-radius:4px; }
+    .meta { font-size:12px; color:var(--muted); margin-top:6px; }
+
+    .input { display:flex; gap:8px; align-items:center; }
+    .input input[type="text"] { flex:1; padding:12px; border-radius:10px; border:1px solid rgba(15,23,42,0.06); outline:none; font-size:14px; }
+    .input button { background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .input button:hover{ filter:brightness(.95) }
+
+    .side { height:720px; display:flex; flex-direction:column; gap:12px; overflow:auto; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+    .chip { background:#f3f6ff; color:var(--accent); padding:8px 12px; border-radius:999px; cursor:pointer; font-weight:600; border:1px solid rgba(59,130,246,0.08); font-size:14px; }
+    .card { padding:12px; border-radius:10px; background:#ffffffcc; border:1px solid rgba(15,23,42,0.03); }
+    .search { display:flex; gap:8px; margin-bottom:12px; }
+    .search input { flex:1; padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06); }
+    .info-list { max-height:300px; overflow:auto; margin-top:8px; }
+    .info-item { padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.03); margin-bottom:8px; background:#fff; cursor:pointer; }
+    .info-title { font-weight:700; font-size:14px; margin-bottom:6px; }
+    .muted { color:var(--muted); font-size:13px; }
+
+    @media (max-width:980px) { .app{ grid-template-columns:1fr; } .side{ height:auto; } .chat{ height:auto; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">CI</div>
+        <div>
+          <h1>Campus Info — Intelligent Assistant</h1>
+          <div class="subtitle">Ask about schedules, library, dining, admin procedures, and events</div>
+        </div>
+      </div>
+      <div class="meta">Demo • Frontend-only (no backend)</div>
+    </div>
+
+    <!-- Chat panel -->
+    <div class="panel chat" role="main" aria-labelledby="chat-heading">
+      <h2 id="chat-heading" style="margin:0 0 8px 0; font-size:16px">Chatbot</h2>
+
+      <div class="messages" id="messages" aria-live="polite" aria-atomic="false">
+        <div class="msg bot"><strong>Campus Assistant:</strong><br>Hi! 👋 I can help with library hours, class schedules, dining, admin procedures, and campus events. Try typing "library hours" or clicking a quick action.</div>
+      </div>
+
+      <div class="input">
+        <input id="userInput" type="text" placeholder="Type your question here (e.g., 'When is the library open?')" aria-label="Ask a question">
+        <button id="sendBtn" title="Send">Send</button>
+      </div>
+      <div class="muted" style="margin-top:8px">Tip: Use quick chips on the right to ask common questions.</div>
+    </div>
+
+    <!-- Side panel -->
+    <aside class="panel side" aria-labelledby="side-heading">
+      <h3 id="side-heading" style="margin:0 0 8px 0">Quick Actions & Info</h3>
+
+      <div class="card">
+        <div class="chips" id="chips">
+          <div class="chip" data-q="library hours">📚 Library Hours</div>
+          <div class="chip" data-q="class schedule">🕘 Class Schedule</div>
+          <div class="chip" data-q="dining services">🍽 Dining Services</div>
+          <div class="chip" data-q="admin procedures">🏛 Admin Procedures</div>
+          <div class="chip" data-q="events this month">🎉 Events</div>
+        </div>
+
+        <div class="search">
+          <input id="searchInput" placeholder="Search campus info (try: library, events, cafe)">
+          <button id="searchBtn" style="padding:8px 10px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer">Search</button>
+        </div>
+
+        <div class="info-list" id="infoList" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div class="info-title">Recent Topics</div>
+        <div class="muted">Click an item to show details or ask it in the chat.</div>
+        <div style="margin-top:10px">
+          <div class="info-item" data-key="library"><div class="info-title">Library</div><div class="muted">Hours, resources, contacts</div></div>
+          <div class="info-item" data-key="academic_schedule"><div class="info-title">Academic Schedule</div><div class="muted">Class timings & semesters</div></div>
+          <div class="info-item" data-key="dining"><div class="info-title">Dining Services</div><div class="muted">Menus & timings</div></div>
+        </div>
+      </div>
+
+      <div class="card small" id="dataPreview">
+        <div class="info-title">Data Preview</div>
+        <div class="muted" id="previewText">Ready. Edit the in-page database (CAMPUS) in the HTML to customize.</div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /* ========== In-page data (edit to customize) ========== */
+    const CAMPUS = {
+      academic_schedule: {
+        title: "Academic Schedule",
+        text: "Classes: Mon–Fri, 9:00 AM - 5:00 PM. Semester exams and holidays posted on the academic calendar."
+      },
+      library: {
+        title: "Library",
+        text: "Library hours: Mon–Fri 8:00 AM - 8:00 PM; Sat–Sun 9:00 AM - 5:00 PM. Services: Borrowing, study rooms, digital resources. Contact: library@campus.edu"
+      },
+      dining: {
+        title: "Dining Services",
+        text: "Dining Hall: Breakfast 7–9 AM, Lunch 12–2 PM, Dinner 7–9 PM. Veg & Non-Veg counters available."
+      },
+      admin: {
+        title: "Administrative Procedures",
+        text: "ID cards: Visit Admin Block with photo & fee receipt. Fee payment: Use Student Portal. Certificates: Apply at admin counter or online."
+      },
+      events: {
+        title: "Campus Events",
+        items: [
+          { name: "AI Workshop", date: "2025-09-20", loc: "Auditorium" },
+          { name: "Hackathon", date: "2025-09-25", loc: "Computer Lab" },
+          { name: "Tech Talk: Cloud", date: "2025-10-05", loc: "Seminar Hall" }
+        ]
+      },
+      facilities: {
+        title: "Facilities",
+        text: "Gym: 6 AM - 10 PM. Sports Complex: 8 AM - 8 PM. Health Clinic: 9 AM - 5 PM (Mon–Fri)."
+      },
+      contacts: {
+        title: "Contacts",
+        text: "Admin: admin@campus.edu | Library: library@campus.edu | Health: health@campus.edu"
+      }
+    };
+
+    /* ========== Utilities ========== */
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* ========== Chat UI ========== */
+    const messagesEl = document.getElementById('messages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const infoList = document.getElementById('infoList');
+
+    function addMessage(contentHtml, who='bot') {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (who === 'bot' ? 'bot' : 'user');
+      div.innerHTML = contentHtml;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    /* ========== Simple rule-based "AI" ========== */
+    function findAnswer(q) {
+      const text = (q || '').toLowerCase();
+
+      if (text.includes('library') || text.includes('book') || text.includes('borrow')) {
+        return { title: CAMPUS.library.title, text: CAMPUS.library.text };
+      }
+      if (text.includes('class') || text.includes('schedule') || text.includes('timetable')) {
+        return { title: CAMPUS.academic_schedule.title, text: CAMPUS.academic_schedule.text };
+      }
+      if (text.includes('dining') || text.includes('canteen') || text.includes('food') || text.includes('mess')) {
+        return { title: CAMPUS.dining.title, text: CAMPUS.dining.text };
+      }
+      if (text.includes('admin') || text.includes('id card') || text.includes('fee') || text.includes('fees') || text.includes('procedure')) {
+        return { title: CAMPUS.admin.title, text: CAMPUS.admin.text };
+      }
+      if (text.includes('event') || text.includes('hackathon') || text.includes('workshop') || text.includes('seminar')) {
+        const items = CAMPUS.events.items.map(e => `${e.name} — ${e.date} (${e.loc})`);
+        return { title: CAMPUS.events.title, text: items.join('; ') };
+      }
+      if (text.includes('facility') || text.includes('gym') || text.includes('health') || text.includes('clinic')) {
+        return { title: CAMPUS.facilities.title, text: CAMPUS.facilities.text };
+      }
+      if (text.includes('contact') || text.includes('email') || text.includes('phone')) {
+        return { title: CAMPUS.contacts.title, text: CAMPUS.contacts.text };
+      }
+
+      // simple fuzzy-search across all fields
+      const keys = Object.keys(CAMPUS);
+      for (const k of keys) {
+        const entry = CAMPUS[k];
+        const hay = ((entry.title || '') + ' ' + (entry.text || '') + ' ' + JSON.stringify(entry.items || [])).toLowerCase();
+        if (hay.includes(text)) {
+          return { title: entry.title || k, text: entry.text || JSON.stringify(entry.items || []) };
+        }
+      }
+
+      return null;
+    }
+
+    async function handleSend() {
+      const q = userInput.value.trim();
+      if (!q) return;
+      addMessage(`<strong>You:</strong><br>${escapeHtml(q)}`, 'user');
+      userInput.value = '';
+
+      // typing indicator
+      const typing = document.createElement('div');
+      typing.className = 'msg bot';
+      typing.textContent = 'Typing…';
+      messagesEl.appendChild(typing);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      // simulate small delay (no network)
+      await new Promise(r => setTimeout(r, 350));
+      typing.remove();
+
+      const ans = findAnswer(q);
+      if (ans) {
+        addMessage(`<strong>${escapeHtml(ans.title)}</strong><br>${escapeHtml(ans.text)}`, 'bot');
+      } else {
+        // fallback with quick suggestions
+        const suggestions = ['library hours','class schedule','dining services','admin procedures','events this month'];
+        const chips = suggestions.map(s => `<span class="chip" onclick="quick('${escapeHtml(s)}')">${escapeHtml(s)}</span>`).join(' ');
+        addMessage(`Sorry, I couldn't find exact info. Try one of these: <div style="margin-top:8px">${chips}</div>`, 'bot');
+      }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    userInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSend(); });
+
+    /* ========== Quick chips behavior ========== */
+    document.querySelectorAll('.chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        const q = ch.getAttribute('data-q') || ch.textContent;
+        userInput.value = q;
+        handleSend();
+      });
+    });
+
+    /* ========== Search / Info list ========== */
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+
+    function renderInfoList(items) {
+      infoList.innerHTML = '';
+      if (!items.length) {
+        infoList.innerHTML = '<div class="muted">No matching items</div>';
+        return;
+      }
+      items.forEach(it => {
+        const el = document.createElement('div');
+        el.className = 'info-item';
+        el.innerHTML = `<div class="info-title">${escapeHtml(it.title)}</div><div class="muted">${escapeHtml(it.snippet)}</div>`;
+        el.addEventListener('click', () => {
+          userInput.value = it.title;
+          handleSend();
+        });
+        infoList.appendChild(el);
+      });
+    }
+
+    searchBtn.addEventListener('click', () => {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      if (!q) {
+        const top = Object.keys(CAMPUS).map(k => {
+          const e = CAMPUS[k];
+          return { title: e.title || k, snippet: (e.text || (e.items || []).slice(0,2).map(x=>x.name).join(', ')) };
+        });
+        renderInfoList(top);
+        return;
+      }
+      const results = [];
+      for (const key in CAMPUS) {
+        const entry = CAMPUS[key];
+        const hay = ((entry.title||'') + ' ' + (entry.text||'') + ' ' + JSON.stringify(entry.items || [])).toLowerCase();
+        if (hay.includes(q)) {
+          results.push({ title: entry.title || key, snippet: entry.text ? entry.text.slice(0,120) : (entry.items||[]).slice(0,3).map(x=>x.name).join(', ') });
+        }
+      }
+      renderInfoList(results);
+    });
+
+    // initial list
+    (function initInfoList(){
+      const top = Object.keys(CAMPUS).map(k => {
+        const e = CAMPUS[k];
+        return { title: e.title || k, snippet: (e.text || (e.items||[]).slice(0,2).map(x=>x.name).join(', ')) };
+      });
+      renderInfoList(top);
+    })();
+
+    // info-item click on the small Recent Topics area
+    document.querySelectorAll('.info-item[data-key]').forEach(it => {
+      it.addEventListener('click', () => {
+        const key = it.getAttribute('data-key');
+        if (!key) return;
+        const entry = CAMPUS[key];
+        if (!entry) return;
+        const msg = `<strong>${escapeHtml(entry.title)}</strong><br>${escapeHtml(entry.text || JSON.stringify(entry.items || []))}`;
+        addMessage(msg, 'bot');
+      });
+    });
+
+    // expose quick for inline chips used in replies
+    window.quick = function(q) {
+      userInput.value = q;
+      handleSend();
+    };
+  </script>
+</body>
+</html>
